@@ -48,7 +48,7 @@ It pops a chromium browser which asks you to login. After logging in don't close
 
 After this you can keep running it in the background and don't close the terminal or browser session, if you close the browser or terminal you should repeat the steps from "Run the Python Script"
 
-Here by browser session I mean the pop up you get
+Here, by browser session I mean the pop up you get
 
 ### Thank you
 

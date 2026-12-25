@@ -36,6 +36,8 @@ pattern = r"\b(?:LA|CA)\d{4}\b"
 
 previous_matches = set()
 
+prev_matches_dict = {}
+
 def handle_response(response):
     if response.status >= 400:
         print(f"HTTP {response.status}: {response.url}")
@@ -73,6 +75,19 @@ with sync_playwright() as p:
 
             text = section.inner_text()
 
+            courses = section.locator(
+                'article[data-testid^="offering-LA"], '
+                'article[data-testid^="offering-CA"]'
+            )
+
+            matches_dict = {}
+
+            for course in courses.all():
+                code = course.get_attribute("data-testid")
+                code = code.removeprefix("offering-")
+
+                matches_dict[code] = course.inner_text()
+
             if "academics service unreachable" in text.lower():
                 print("Academics service is down!")
                 time.sleep(5*60)  # Wait for 5 minutes before the next iteration
@@ -89,6 +104,13 @@ with sync_playwright() as p:
                     timeout=10
                 )
                 beep()  # Play a beep sound
+                for code in new_matches:
+                    notification.notify(
+                        title=f"New Course: {code}",
+                        message=matches_dict[code],
+                        timeout=10
+                    )
+                
             
             previous_matches.update(matches)
             print(matches)
