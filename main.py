@@ -14,6 +14,7 @@ import re
 from plyer import notification
 import platform
 import subprocess
+from registration import RegistrationManager
 
 def beep():
     if platform.system() == "Windows":
@@ -31,6 +32,18 @@ def beep():
             "afplay",
             "/System/Library/Sounds/Glass.aiff"
         ], check=False)
+
+
+def notify_registration_success(code):
+    notification.notify(
+        title="Course Registration Confirmed",
+        message=f"{code} is registered. Verified in My registrations.",
+        timeout=10
+    )
+    beep()
+
+
+registrar = RegistrationManager(notify_registration_success)
 
 pattern = r"\b(?:LA|CA)\d{4}\b"
 
@@ -93,14 +106,21 @@ with sync_playwright() as p:
                 time.sleep(5*60)  # Wait for 5 minutes before the next iteration
                 continue
 
-            matches = re.findall(pattern, text)
+            # Registration is independent of whether a course is newly detected.
+            # Always reconcile the portal before clicking or retrying.
+            if registrar.tick(page):
+                break
+
+            # Actual offering cards only: pending/registered codes in the
+            # section are no longer "new" offerings and have no matches_dict entry.
+            matches = [code for code in matches_dict if re.fullmatch(pattern, code)]
 
             new_matches = set(matches) - previous_matches
             if new_matches:
                 print(f"New matches found: {new_matches}")
                 notification.notify(
                     title="New Courses Available",
-                    message=f"Found new courses: {", ".join(sorted(new_matches))}",
+                    message=f"Found new courses: {', '.join(sorted(new_matches))}",
                     timeout=10
                 )
                 beep()  # Play a beep sound

@@ -3,3 +3,28 @@ profile
 .sh
 .sh/*
 auth.json
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local configuration and authentication/session data
+registration_config.py
+profile/
+.env
+.env.*
+storage_state.json
+auth_state.json
+
+# Generated logs and local recovery journal
+registration_attempts.log
+registration_state.json
+registration_state.tmp
+*.log
+playwright-report/
+test-results/
+
+# OS metadata
+.DS_Store
